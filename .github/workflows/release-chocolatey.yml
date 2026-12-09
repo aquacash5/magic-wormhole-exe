@@ -13,16 +13,16 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Get Release Info
         id: release-info
-        uses: ./.github/actions/release-info
+        uses: $/.github/actions/release-info
         with:
           version: ${{ inputs.version || github.event.release.tag_name }}
 
       - name: Setup Chocolatey directories
-        uses: ./.github/actions/setup-chocolatey
+        uses: $/.github/actions/setup-chocolatey
         with:
           version: ${{ steps.release-info.outputs.version }}
 
@@ -31,7 +31,7 @@ jobs:
         run: choco pack -v
 
       - name: Upload chocolatey folder
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v6.0.0
         with:
           name: chocolatey
           path: temp/magic-wormhole
