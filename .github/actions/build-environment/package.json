@@ -4,7 +4,6 @@
   "description": "Calculate the build environment for workflow",
   "main": "dist/index.js",
   "private": true,
-  "type": "module",
   "scripts": {
     "build": "tsc --noEmit && esbuild src/main.ts --bundle --platform=node --target=node24 --outfile=dist/index.js",
     "start": "ts-node src/main.ts"
