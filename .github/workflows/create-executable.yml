@@ -10,11 +10,16 @@ on:
       python-version:
         description: The version of python use in build
         default: "3.x"
-      releaseExe:
+      release-exe:
         description: Should the release executable?
         type: boolean
         required: true
         default: true
+
+permissions:
+  id-token: write
+  contents: write
+  attestations: write
 
 jobs:
   create-executable:
@@ -39,30 +44,61 @@ jobs:
           pip install pyinstaller magic-wormhole==${{ steps.check-build.outputs.version }}
           pyinstaller ./launcher.py -F -c --distpath=. --clean --onefile --additional-hooks-dir=hooks --name=wormhole
 
+      - name: Generate CycloneDX SBOM
+        run: |
+          pipx install cyclonedx-bom
+          $BUILD_PYTHON = (Get-Command python).Source
+          pipx run cyclonedx-bom environment "$BUILD_PYTHON" --of JSON -o wormhole.exe.sbom.cdx.json
+
+      - name: Generate checksums
+        run: |
           $MD5_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm MD5).Hash
           $SHA1_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA1).Hash
           $SHA256_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA256).Hash
+          $SHA512_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA512).Hash
 
           echo "MD5 $MD5_CHECKSUM wormhole.exe"
           echo "SHA1 $SHA1_CHECKSUM wormhole.exe"
           echo "SHA256 $SHA256_CHECKSUM wormhole.exe"
+          echo "SHA512 $SHA512_CHECKSUM wormhole.exe"
 
           echo "MD5 $MD5_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
           echo "SHA1 $SHA1_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
           echo "SHA256 $SHA256_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
+          echo "SHA512 $SHA512_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
 
       - name: Test executable
         run: ./wormhole.exe --help
+
+      - name: Attest build provenance
+        uses: actions/attest@v4.2.2
+        if: ${{ inputs.release-exe }}
+        with:
+          subject-path: |
+            ./wormhole.exe
+            ./wormhole.exe.checksum.txt
+            ./wormhole.exe.sbom.cdx.json
+
+      - name: Attest SBOM to executable
+        uses: actions/attest@v4.2.2
+        if: ${{ inputs.release-exe }}
+        with:
+          subject-path: ./wormhole.exe
+          sbom-path: ./wormhole.exe.sbom.cdx.json
 
       - name: Upload executable artifact
         uses: actions/upload-artifact@v7.0.2
         with:
           name: wormhole
-          path: wormhole.*
+          if-no-files-found: error
+          path: |
+            ./wormhole.exe
+            ./wormhole.exe.checksum.txt
+            ./wormhole.exe.sbom.cdx.json
 
       - name: Create release
         uses: softprops/action-gh-release@v3.0.5
-        if: ${{ inputs.releaseExe }}
+        if: ${{ inputs.release-exe }}
         with:
           name: ${{ inputs.release-version || steps.check-build.outputs.version }}
           tag_name: ${{ inputs.release-version || steps.check-build.outputs.version }}
@@ -71,3 +107,4 @@ jobs:
           files: |
             ./wormhole.exe
             ./wormhole.exe.checksum.txt
+            ./wormhole.exe.sbom.cdx.json
