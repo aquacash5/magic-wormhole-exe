@@ -43,6 +43,10 @@ jobs:
           $SHA1_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA1).Hash
           $SHA256_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA256).Hash
 
+          echo "MD5 $MD5_CHECKSUM wormhole.exe"
+          echo "SHA1 $SHA1_CHECKSUM wormhole.exe"
+          echo "SHA256 $SHA256_CHECKSUM wormhole.exe"
+
           echo "MD5 $MD5_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
           echo "SHA1 $SHA1_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
           echo "SHA256 $SHA256_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
