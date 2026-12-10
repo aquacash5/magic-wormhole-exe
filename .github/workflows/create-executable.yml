@@ -72,7 +72,7 @@ jobs:
 
       - name: Attest build provenance
         uses: actions/attest@v4.2.2
-        # if: ${{ inputs.release-exe }}
+        if: ${{ inputs.release-exe }}
         with:
           subject-path: |
             ./wormhole.exe
@@ -80,7 +80,7 @@ jobs:
 
       - name: Attest SBOM to executable
         uses: actions/attest@v4.2.2
-        # if: ${{ inputs.release-exe }}
+        if: ${{ inputs.release-exe }}
         with:
           subject-path: ./wormhole.exe
           sbom-path: ./wormhole.exe.sbom.cdx.json
