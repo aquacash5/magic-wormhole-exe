@@ -1,6 +1,16 @@
 {
   "compilerOptions": {
-    "target": "ESNext",
-    "moduleResolution": "node"
-  }
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "rootDir": "./src",
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "./src"
+  ]
 }

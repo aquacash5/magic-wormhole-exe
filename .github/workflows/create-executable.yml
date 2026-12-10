@@ -21,16 +21,16 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
 
       - name: Check build
         id: check-build
-        uses: ./.github/actions/build-environment
+        uses: $/.github/actions/build-environment
         with:
           version: ${{ inputs.version }}
 
@@ -51,13 +51,13 @@ jobs:
         run: ./wormhole.exe --help
 
       - name: Upload executable artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: wormhole
           path: wormhole.*
 
       - name: Create release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.5
         if: ${{ inputs.releaseExe }}
         with:
           name: ${{ inputs.release-version || steps.check-build.outputs.version }}

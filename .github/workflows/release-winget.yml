@@ -13,11 +13,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
 
       - name: Get Release Info
         id: release-info
-        uses: ./.github/actions/release-info
+        uses: $/.github/actions/release-info
         with:
           version: ${{ inputs.version || github.event.release.tag_name }}
 
