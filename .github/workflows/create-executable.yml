@@ -16,6 +16,11 @@ on:
         required: true
         default: true
 
+permissions:
+  id-token: write
+  contents: write
+  attestations: write
+
 jobs:
   create-executable:
     runs-on: windows-latest
@@ -51,8 +56,20 @@ jobs:
           echo "SHA1 $SHA1_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
           echo "SHA256 $SHA256_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
 
+      - name: Generate CycloneDX SBOM
+        run: |
+          pipx install cyclonedx-bom
+          $BUILD_PYTHON = (Get-Command python).Source
+          pipx run cyclonedx-bom environment "$BUILD_PYTHON" --of JSON -o wormhole.exe.sbom.cdx.json
+
       - name: Test executable
         run: ./wormhole.exe --help
+
+      - name: Attest SBOM to executable
+        uses: actions/attest@v4
+        with:
+          subject-path: ./wormhole.exe
+          sbom-path: ./wormhole.exe.sbom.cdx.json
 
       - name: Upload executable artifact
         uses: actions/upload-artifact@v7.0.2
@@ -71,3 +88,4 @@ jobs:
           files: |
             ./wormhole.exe
             ./wormhole.exe.checksum.txt
+            ./wormhole.exe.sbom.cdx.json
