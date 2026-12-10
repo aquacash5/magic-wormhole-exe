@@ -76,6 +76,7 @@ jobs:
         with:
           subject-path: |
             ./wormhole.exe
+            ./wormhole.exe.checksum.txt
             ./wormhole.exe.sbom.cdx.json
 
       - name: Attest SBOM to executable
