@@ -10,7 +10,7 @@ on:
       python-version:
         description: The version of python use in build
         default: "3.x"
-      releaseExe:
+      release-exe:
         description: Should the release executable?
         type: boolean
         required: true
@@ -55,7 +55,7 @@ jobs:
           $MD5_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm MD5).Hash
           $SHA1_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA1).Hash
           $SHA256_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA256).Hash
-          $SHA512_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA256).Hash
+          $SHA512_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA512).Hash
 
           echo "MD5 $MD5_CHECKSUM wormhole.exe"
           echo "SHA1 $SHA1_CHECKSUM wormhole.exe"
@@ -72,7 +72,7 @@ jobs:
 
       - name: Attest build provenance
         uses: actions/attest@v4.2.2
-        # if: ${{ inputs.releaseExe }}
+        # if: ${{ inputs.release-exe }}
         with:
           subject-path: |
             ./wormhole.exe
@@ -80,7 +80,7 @@ jobs:
 
       - name: Attest SBOM to executable
         uses: actions/attest@v4.2.2
-        # if: ${{ inputs.releaseExe }}
+        # if: ${{ inputs.release-exe }}
         with:
           subject-path: ./wormhole.exe
           sbom-path: ./wormhole.exe.sbom.cdx.json
@@ -97,7 +97,7 @@ jobs:
 
       - name: Create release
         uses: softprops/action-gh-release@v3.0.5
-        if: ${{ inputs.releaseExe }}
+        if: ${{ inputs.release-exe }}
         with:
           name: ${{ inputs.release-version || steps.check-build.outputs.version }}
           tag_name: ${{ inputs.release-version || steps.check-build.outputs.version }}
