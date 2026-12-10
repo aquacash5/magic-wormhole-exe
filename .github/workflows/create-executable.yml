@@ -44,26 +44,38 @@ jobs:
           pip install pyinstaller magic-wormhole==${{ steps.check-build.outputs.version }}
           pyinstaller ./launcher.py -F -c --distpath=. --clean --onefile --additional-hooks-dir=hooks --name=wormhole
 
-          $MD5_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm MD5).Hash
-          $SHA1_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA1).Hash
-          $SHA256_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA256).Hash
-
-          echo "MD5 $MD5_CHECKSUM wormhole.exe"
-          echo "SHA1 $SHA1_CHECKSUM wormhole.exe"
-          echo "SHA256 $SHA256_CHECKSUM wormhole.exe"
-
-          echo "MD5 $MD5_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
-          echo "SHA1 $SHA1_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
-          echo "SHA256 $SHA256_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
-
       - name: Generate CycloneDX SBOM
         run: |
           pipx install cyclonedx-bom
           $BUILD_PYTHON = (Get-Command python).Source
           pipx run cyclonedx-bom environment "$BUILD_PYTHON" --of JSON -o wormhole.exe.sbom.cdx.json
 
+      - name: Generate checksums
+        run: |
+          $MD5_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm MD5).Hash
+          $SHA1_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA1).Hash
+          $SHA256_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA256).Hash
+          $SHA512_CHECKSUM=(Get-FileHash ./wormhole.exe -Algorithm SHA256).Hash
+
+          echo "MD5 $MD5_CHECKSUM wormhole.exe"
+          echo "SHA1 $SHA1_CHECKSUM wormhole.exe"
+          echo "SHA256 $SHA256_CHECKSUM wormhole.exe"
+          echo "SHA512 $SHA512_CHECKSUM wormhole.exe"
+
+          echo "MD5 $MD5_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
+          echo "SHA1 $SHA1_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
+          echo "SHA256 $SHA256_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
+          echo "SHA512 $SHA512_CHECKSUM wormhole.exe" >> wormhole.exe.checksum.txt
+
       - name: Test executable
         run: ./wormhole.exe --help
+
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            ./wormhole.exe
+            ./wormhole.exe.sbom.cdx.json
 
       - name: Attest SBOM to executable
         uses: actions/attest@v4
