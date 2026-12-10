@@ -71,14 +71,16 @@ jobs:
         run: ./wormhole.exe --help
 
       - name: Attest build provenance
-        uses: actions/attest@v4
+        uses: actions/attest@v4.2.2
+        # if: ${{ inputs.releaseExe }}
         with:
           subject-path: |
             ./wormhole.exe
             ./wormhole.exe.sbom.cdx.json
 
       - name: Attest SBOM to executable
-        uses: actions/attest@v4
+        uses: actions/attest@v4.2.2
+        # if: ${{ inputs.releaseExe }}
         with:
           subject-path: ./wormhole.exe
           sbom-path: ./wormhole.exe.sbom.cdx.json
@@ -87,7 +89,11 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: wormhole
-          path: wormhole.*
+          if-no-files-found: error
+          path: |
+            ./wormhole.exe
+            ./wormhole.exe.checksum.txt
+            ./wormhole.exe.sbom.cdx.json
 
       - name: Create release
         uses: softprops/action-gh-release@v3.0.5
