@@ -18,9 +18,10 @@ hiddenimports = [
     "cryptography",
 ]
 
+hiddenimports += collect_submodules("twisted.plugins")
 hiddenimports += collect_submodules("twisted.internet")
 
-datas = collect_data_files("twisted")
+datas = collect_data_files("twisted", include_py_files=True)
 datas += copy_metadata("Twisted")
 datas += copy_metadata("pyOpenSSL")
 datas += copy_metadata("service-identity")
