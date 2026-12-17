@@ -39,12 +39,15 @@ jobs:
         with:
           version: ${{ inputs.version }}
 
-      - name: Build executable
+      - name: Install packages
         run: |
           pip install \
             pyinstaller \
             certifi \
             magic-wormhole==${{ steps.check-build.outputs.version }}
+
+      - name: Build executable
+        run: |
           pyinstaller ./launcher.py -F -c --distpath=. --clean --onefile --additional-hooks-dir=hooks --name=wormhole
 
       - name: Generate CycloneDX SBOM
