@@ -41,7 +41,10 @@ jobs:
 
       - name: Build executable
         run: |
-          pip install pyinstaller magic-wormhole==${{ steps.check-build.outputs.version }}
+          pip install \
+            pyinstaller \
+            certifi \
+            magic-wormhole==${{ steps.check-build.outputs.version }}
           pyinstaller ./launcher.py -F -c --distpath=. --clean --onefile --additional-hooks-dir=hooks --name=wormhole
 
       - name: Generate CycloneDX SBOM
