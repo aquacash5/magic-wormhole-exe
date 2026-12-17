@@ -41,10 +41,7 @@ jobs:
 
       - name: Install packages
         run: |
-          pip install \
-            pyinstaller \
-            certifi \
-            magic-wormhole==${{ steps.check-build.outputs.version }}
+          pip install pyinstaller certifi magic-wormhole==${{ steps.check-build.outputs.version }}
 
       - name: Build executable
         run: |
