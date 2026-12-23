@@ -4,6 +4,9 @@ import ssl
 import sys
 import tempfile
 
+TLS_WEBSERVER_AUTH = "1.3.6.1.5.5.7.3.1"
+X509_CERT = "x509_asn"
+
 
 def _setup_windows_ca_bundle():
     if sys.platform != "win32":
@@ -15,7 +18,7 @@ def _setup_windows_ca_bundle():
     pem_blocks = "".join(
         ssl.DER_cert_to_PEM_cert(der_bytes)
         for der_bytes, encoding, trust in ssl.enum_certificates("ROOT")
-        if encoding == "x509_asn" and (trust is True or "1.3.6.1.5.5.7.3.1" in trust)
+        if encoding == X509_CERT and (trust is True or TLS_WEBSERVER_AUTH in trust)
     )
 
     if not pem_blocks:
