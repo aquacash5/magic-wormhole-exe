@@ -43,7 +43,6 @@ jobs:
         run: |
           pip install `
             pyinstaller `
-            certifi `
             magic-wormhole==${{ steps.check-build.outputs.version }}
 
       - name: Build executable
@@ -53,7 +52,7 @@ jobs:
             --clean `
             --onefile `
             --additional-hooks-dir=hooks `
-            --runtime-hook=hooks/rthook-certifi.py `
+            --runtime-hook=hooks/rthook-win-certs.py `
             --name=wormhole
 
       - name: Generate CycloneDX SBOM
