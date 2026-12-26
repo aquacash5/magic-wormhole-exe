@@ -2,7 +2,6 @@ from PyInstaller.utils.hooks import (
     collect_data_files,
     collect_submodules,
     copy_metadata,
-    logger,
 )
 
 hiddenimports = [
@@ -26,12 +25,3 @@ datas += copy_metadata("Twisted")
 datas += copy_metadata("pyOpenSSL")
 datas += copy_metadata("service-identity")
 datas += copy_metadata("cryptography")
-
-try:
-    datas += collect_data_files("certifi")
-    hiddenimports.append("certifi")
-except Exception as e:
-    if "not found" in str(e).lower() or isinstance(e, ImportError):
-        logger.warning("certifi not installed; skipping CA bundle collection.")
-    else:
-        raise
